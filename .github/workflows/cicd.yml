@@ -59,18 +59,18 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      name: Deploy Flask Application
+     name: Deploy Flask Application
 
-on:
-  push:
-    branches:
+     on:
+     push:
+     branches:
       - main
 
-permissions:
-  id-token: write
-  contents: read
+    permissions:
+   id-token: write
+   contents: read
 
-jobs:
+  jobs:
   deploy:
     runs-on: ubuntu-latest
 
