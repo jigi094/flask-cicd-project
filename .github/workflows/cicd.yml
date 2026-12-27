@@ -1,7 +1,6 @@
 name: Flask Application CI-CD Pipeline
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
@@ -43,7 +42,7 @@ jobs:
     name: Build and Deploy Docker Image
     needs: test
 
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     runs-on: ubuntu-latest
 
@@ -62,7 +61,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::358040826288:role/${{ secrets.AWS_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Login to Amazon ECR
