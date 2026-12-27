@@ -1,6 +1,7 @@
 name: Flask Application CI-CD Pipeline
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
