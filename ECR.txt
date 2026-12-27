@@ -1,0 +1,1 @@
+358040826288.dkr.ecr.ap-south-1.amazonaws.com/flask-cicd-project
