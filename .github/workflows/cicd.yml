@@ -54,9 +54,6 @@ jobs:
       AWS_REGION: ${{ secrets.AWS_REGION }}
       ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
      
-     jobs:
-        oidc-test:
-        runs-on: [ubuntu-latest]
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
