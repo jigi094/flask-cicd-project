@@ -32,6 +32,7 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
 
+    steps:
       - name: Run Pytest
         run: |
           python -m pip install pytest
