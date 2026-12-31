@@ -69,31 +69,34 @@ jobs:
 
     jobs:
       oidc-test:
-        runs-on: [ubuntu-latest]
-        steps:
-          - name: Checkout Source
-          - uses: actions/checkout@v1.1
-          - name: Configure AWS Credentials using OIDC
-          - uses: actions/checkout@v1.2
-        with:
-          aws-region: ap-south-1
-          role-to-assume: ${{ secrets.AWS_IAM_ROLE}}
-          
-          - name: Login to Amazon ECR
-          id: login-ecr
-          uses: aws-actions/amazon-ecr-login@v2
-
-          - name: Build Docker image
+      runs-on: [ubuntu-latest]
+      steps:
+      - name: Checkout Source
+      - uses: actions/checkout@v1.1
+      - name: Configure AWS Credentials using OIDC
+      - uses: actions/checkout@v1.2
+      with:
+      aws-region: ap-south-1
+      role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
+      
+      steps:
+      - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+      
+      steps:
+       - name: Build Docker image
         run: |
           docker build -t $ECR_REPOSITORY:${GITHUB_SHA} .
           docker tag $ECR_REPOSITORY:${GITHUB_SHA} \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
-        - name: Push Docker image to ECR
+          - name: Push Docker image to ECR
         run: |
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
+      steps:  
         - name: Deploy application to EC2
         uses: appleboy/ssh-action@v1.2.0
         env:
