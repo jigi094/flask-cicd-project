@@ -50,21 +50,21 @@ jobs:
       contents: read
       id-token: write
 
-    env:
-      AWS_REGION: ${{ secrets.AWS_REGION }}
-      ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
-
+#    env:
+#      AWS_REGION: ${{ secrets.AWS_REGION }}
+#      ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+     jobs:
+        oidc-test:
+        runs-on: [ubuntu-latest]
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4.1.0
         with:
           aws-region: ${{ secrets.AWS_REGION }}
           role-to-assume: ${{ secrets.AWS_IAM_ROLE }}
-          
-
+      
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
