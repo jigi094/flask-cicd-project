@@ -35,8 +35,7 @@ jobs:
       - name: Run Pytest
         run: |
           python -m pip install pytest
-
-
+          
   # JOB 2: BUILD, PUSH AND DEPLOY
   build-deploy:
     name: Build and Deploy Docker Image
