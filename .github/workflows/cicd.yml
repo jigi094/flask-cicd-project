@@ -50,9 +50,10 @@ jobs:
       contents: read
       id-token: write
 
-#    env:
-#      AWS_REGION: ${{ secrets.AWS_REGION }}
-#      ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+    env:
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+     
      jobs:
         oidc-test:
         runs-on: [ubuntu-latest]
