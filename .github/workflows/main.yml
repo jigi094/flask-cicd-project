@@ -1,4 +1,3 @@
-
 name: Flask Application CI-CD Pipeline
 
 on:
