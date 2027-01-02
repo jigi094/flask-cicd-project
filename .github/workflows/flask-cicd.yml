@@ -86,14 +86,26 @@ jobs:
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
       # Validate the EC2 target before attempting SSH
-      - name: Validate EC2 deployment host
+      - name: Validate EC2 deployment configuration
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
         run: |
           set -euo pipefail
 
           if [ -z "$EC2_HOST" ]; then
             echo "EC2_HOST is empty. Set it to the EC2 public IPv4 address or public DNS name."
+            exit 1
+          fi
+
+          if [ -z "$EC2_USERNAME" ]; then
+            echo "EC2_USERNAME is empty. Set it to the EC2 instance SSH username (for example, ec2-user)."
+            exit 1
+          fi
+
+          if [ -z "$EC2_SSH_KEY" ]; then
+            echo "EC2_SSH_KEY is empty. Set it to the private key paired with the EC2 instance key pair."
             exit 1
           fi
 
