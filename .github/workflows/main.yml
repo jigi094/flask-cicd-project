@@ -86,6 +86,45 @@ jobs:
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
+      - name: Validate EC2 SSH configuration
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_SSH_PASSPHRASE: ${{ secrets.EC2_SSH_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$EC2_HOST" ]; then
+            echo "::error::EC2_HOST repository secret is missing"
+            exit 1
+          fi
+
+          if [ -z "$EC2_USERNAME" ]; then
+            echo "::error::EC2_USERNAME repository secret is missing"
+            exit 1
+          fi
+
+          if [ -z "$EC2_SSH_KEY" ]; then
+            echo "::error::EC2_SSH_KEY repository secret is missing"
+            exit 1
+          fi
+
+          if ! printf '%s' "$EC2_SSH_KEY" | grep -q 'PRIVATE KEY-----'; then
+            echo "::error::EC2_SSH_KEY must contain the OpenSSH or PEM private key, not a public key"
+            exit 1
+          fi
+
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s\n' "$EC2_SSH_KEY" > "$key_file"
+          chmod 600 "$key_file"
+
+          if ! ssh-keygen -y -P "$EC2_SSH_PASSPHRASE" -f "$key_file" >/dev/null 2>&1; then
+            echo "::error::EC2_SSH_KEY is invalid or EC2_SSH_PASSPHRASE is incorrect"
+            exit 1
+          fi
+
       # Deploy application to EC2
       - name: Deploy application to EC2
         uses: appleboy/ssh-action@v1.2.0
@@ -99,6 +138,7 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          passphrase: ${{ secrets.EC2_SSH_PASSPHRASE }}
           envs: AWS_REGION,ECR_REGISTRY,ECR_REPOSITORY,IMAGE_TAG
 
           script: |
