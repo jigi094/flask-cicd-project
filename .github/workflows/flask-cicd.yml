@@ -1,4 +1,6 @@
+
 name: Flask Application CI-CD Pipeline
+
 on:
   push:
     branches:
@@ -29,11 +31,13 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
 
       - name: Run Pytest
         run: |
-         python -m pip install pytest
+          python -m pytest -v
 
 
   # JOB 2: BUILD, PUSH AND DEPLOY
@@ -53,33 +57,36 @@ jobs:
       AWS_REGION: ${{ secrets.AWS_REGION }}
       ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
 
-name: GitHub AWS OIDC
-runs-on: [ubuntu-latest]
-steps:
+    steps:
       - name: Checkout Source
         uses: actions/checkout@v4
+
+      # Configure AWS credentials using OIDC
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4.1.0
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
-          aws-role-to-assume: ${{ secrets.AWS_ROLE_ARN}}
+
+      # Login to Amazon ECR
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # Build Docker image
       - name: Build Docker image
         run: |
           docker build -t $ECR_REPOSITORY:${GITHUB_SHA} .
           docker tag $ECR_REPOSITORY:${GITHUB_SHA} \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
+      # Push Docker image to ECR
       - name: Push Docker image to ECR
         run: |
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
 
+      # Deploy application to EC2
       - name: Deploy application to EC2
         uses: appleboy/ssh-action@v1.2.0
         env:
@@ -87,11 +94,13 @@ steps:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
           IMAGE_TAG: ${{ github.sha }}
+
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: AWS_REGION,ECR_REGISTRY,ECR_REPOSITORY,IMAGE_TAG
+
           script: |
             set -e
 
@@ -127,6 +136,7 @@ steps:
   # JOB 3: EMAIL NOTIFICATION
   notification:
     name: Send Pipeline Email Notification
+
     needs:
       - test
       - build-deploy
@@ -138,6 +148,7 @@ steps:
     steps:
       - name: Send Success or Failure Email
         uses: dawidd6/action-send-mail@v4
+
         with:
           server_address: smtp.gmail.com
           server_port: 465
