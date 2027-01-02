@@ -1,5 +1,4 @@
 name: Flask Application CI-CD Pipeline
-
 on:
   push:
     branches:
@@ -55,14 +54,8 @@ jobs:
       ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
 
 name: GitHub AWS OIDC
-on:
-  push:
-    branches: [ main ]
-jobs:
-  build:
-    name: oidc-test
-    runs-on: [ubuntu-latest]
-    steps:
+runs-on: [ubuntu-latest]
+steps:
       - name: Checkout Source
         uses: actions/checkout@v4
       - name: Configure AWS credentials using OIDC
