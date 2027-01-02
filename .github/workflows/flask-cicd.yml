@@ -1,4 +1,3 @@
-
 name: Flask Application CI-CD Pipeline
 
 on:
@@ -85,6 +84,28 @@ jobs:
         run: |
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/$ECR_REPOSITORY:${GITHUB_SHA}
+
+      # Validate the EC2 target before attempting SSH
+      - name: Validate EC2 deployment host
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$EC2_HOST" ]; then
+            echo "EC2_HOST is empty. Set it to the EC2 public IPv4 address or public DNS name."
+            exit 1
+          fi
+
+          if [[ "$EC2_HOST" =~ ^(ssh://|https?://) ]] || [[ "$EC2_HOST" == */* ]] || [[ "$EC2_HOST" =~ [[:space:]] ]]; then
+            echo "EC2_HOST must contain only a hostname or IPv4 address, without a scheme, path, or spaces."
+            exit 1
+          fi
+
+          if ! getent ahostsv4 "$EC2_HOST" >/dev/null; then
+            echo "EC2_HOST '$EC2_HOST' does not resolve to an IPv4 address from the GitHub runner."
+            exit 1
+          fi
 
       # Deploy application to EC2
       - name: Deploy application to EC2
